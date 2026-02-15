@@ -1,16 +1,9 @@
 import { describe, expect, test, beforeEach } from 'vitest';
 import type { Todo } from './types';
-import {
-	getTodos,
-	getRemainingCount,
-	addTodo,
-	editTodoTitle,
-	deleteTodo,
-	clearCompleted,
-	resetTodos
-} from './todos.svelte';
+import { createTodosStore } from './todos.svelte';
 
 let testIdCounter = 0;
+let store = createTodosStore([]);
 
 /**
  * テスト用のTODOオブジェクトを生成するファクトリー関数
@@ -26,14 +19,14 @@ function createTestTodo(overrides?: Partial<Todo>): Todo {
 }
 
 beforeEach(() => {
-	resetTodos();
+	store = createTodosStore([]);
 	testIdCounter = 0; // 各テスト前にカウンターをリセット
 });
 
 describe('todos', () => {
 	describe('getTodos', () => {
 		test('初期状態のTODOリストを取得できる', () => {
-			const todos = getTodos();
+			const todos = store.getTodos();
 
 			expect(Array.isArray(todos)).toBe(true);
 			expect(todos).toHaveLength(0);
@@ -41,9 +34,9 @@ describe('todos', () => {
 
 		test('追加されたTODOを取得できる', () => {
 			const newTodo = createTestTodo();
-			addTodo(newTodo);
+			store.addTodo(newTodo);
 
-			const todos = getTodos();
+			const todos = store.getTodos();
 
 			expect(todos).toHaveLength(1);
 			expect(todos[0]).toEqual(newTodo);
@@ -52,10 +45,10 @@ describe('todos', () => {
 		test('active フィルターで未完了のみ取得できる', () => {
 			const activeTodo = createTestTodo({ completed: false });
 			const completedTodo = createTestTodo({ completed: true });
-			addTodo(activeTodo);
-			addTodo(completedTodo);
+			store.addTodo(activeTodo);
+			store.addTodo(completedTodo);
 
-			const todos = getTodos('active');
+			const todos = store.getTodos('active');
 
 			expect(todos).toHaveLength(1);
 			expect(todos[0]).toEqual(activeTodo);
@@ -64,10 +57,10 @@ describe('todos', () => {
 		test('completed フィルターで完了済みのみ取得できる', () => {
 			const activeTodo = createTestTodo({ completed: false });
 			const completedTodo = createTestTodo({ completed: true });
-			addTodo(activeTodo);
-			addTodo(completedTodo);
+			store.addTodo(activeTodo);
+			store.addTodo(completedTodo);
 
-			const todos = getTodos('completed');
+			const todos = store.getTodos('completed');
 
 			expect(todos).toHaveLength(1);
 			expect(todos[0]).toEqual(completedTodo);
@@ -76,22 +69,22 @@ describe('todos', () => {
 
 	describe('getRemainingCount', () => {
 		test('未完了の件数を返す', () => {
-			addTodo(createTestTodo({ completed: false }));
-			addTodo(createTestTodo({ completed: true }));
-			addTodo(createTestTodo({ completed: false }));
+			store.addTodo(createTestTodo({ completed: false }));
+			store.addTodo(createTestTodo({ completed: true }));
+			store.addTodo(createTestTodo({ completed: false }));
 
-			expect(getRemainingCount()).toBe(2);
+			expect(store.getRemainingCount()).toBe(2);
 		});
 	});
 
 	describe('addTodo', () => {
 		test('新しいTODOアイテムを追加できる', () => {
 			const newTodo = createTestTodo({ title: '新しいTODO' });
-			const initialLength = getTodos().length;
+			const initialLength = store.getTodos().length;
 
-			addTodo(newTodo);
+			store.addTodo(newTodo);
 
-			const todos = getTodos();
+			const todos = store.getTodos();
 			expect(todos).toHaveLength(initialLength + 1);
 			expect(todos[todos.length - 1]).toEqual(newTodo);
 		});
@@ -101,25 +94,46 @@ describe('todos', () => {
 				title: '完了TODO',
 				completed: true
 			});
-			const initialLength = getTodos().length;
+			const initialLength = store.getTodos().length;
 
-			addTodo(completedTodo);
+			store.addTodo(completedTodo);
 
-			const todos = getTodos();
+			const todos = store.getTodos();
 			expect(todos).toHaveLength(initialLength + 1);
 			expect(todos[todos.length - 1].completed).toBe(true);
+		});
+	});
+
+	describe('toggleTodoCompleted', () => {
+		test('指定したTODOの完了状態を更新できる', () => {
+			const testTodo = createTestTodo({ completed: false });
+			store.addTodo(testTodo);
+
+			store.toggleTodoCompleted(testTodo.id, true);
+
+			const updated = store.getTodos().find((todo) => todo.id === testTodo.id);
+			expect(updated?.completed).toBe(true);
+		});
+
+		test('存在しないIDを指定しても他のTODOに影響しない', () => {
+			const testTodo = createTestTodo();
+			store.addTodo(testTodo);
+
+			store.toggleTodoCompleted(99999, true);
+
+			expect(store.getTodos()).toContainEqual(testTodo);
 		});
 	});
 
 	describe('editTodoTitle', () => {
 		test('既存のTODOアイテムのタイトルを編集できる', () => {
 			const testTodo = createTestTodo({ title: '編集前' });
-			addTodo(testTodo);
+			store.addTodo(testTodo);
 			const newTitle = '編集後';
 
-			editTodoTitle(testTodo.id, newTitle);
+			store.editTodoTitle(testTodo.id, newTitle);
 
-			const editedTodo = getTodos().find((t) => t.id === testTodo.id);
+			const editedTodo = store.getTodos().find((t) => t.id === testTodo.id);
 			expect(editedTodo).toBeDefined();
 			expect(editedTodo?.title).toBe(newTitle);
 			expect(editedTodo?.completed).toBe(false);
@@ -130,49 +144,49 @@ describe('todos', () => {
 				title: '完了済みTODO',
 				completed: true
 			});
-			addTodo(testTodo);
+			store.addTodo(testTodo);
 			const newTitle = '新しいタイトル';
 
-			editTodoTitle(testTodo.id, newTitle);
+			store.editTodoTitle(testTodo.id, newTitle);
 
-			const editedTodo = getTodos().find((t) => t.id === testTodo.id);
+			const editedTodo = store.getTodos().find((t) => t.id === testTodo.id);
 			expect(editedTodo?.completed).toBe(true);
 			expect(editedTodo?.title).toBe(newTitle);
 		});
 
 		test('存在しないIDを指定しても他のTODOに影響しない', () => {
 			const testTodo = createTestTodo();
-			addTodo(testTodo);
-			const initialLength = getTodos().length;
+			store.addTodo(testTodo);
+			const initialLength = store.getTodos().length;
 
-			editTodoTitle(99999, '存在しないID');
+			store.editTodoTitle(99999, '存在しないID');
 
-			expect(getTodos()).toHaveLength(initialLength);
-			expect(getTodos().find((t) => t.id === testTodo.id)).toEqual(testTodo);
+			expect(store.getTodos()).toHaveLength(initialLength);
+			expect(store.getTodos().find((t) => t.id === testTodo.id)).toEqual(testTodo);
 		});
 	});
 
 	describe('deleteTodo', () => {
 		test('指定したIDのTODOアイテムを削除できる', () => {
 			const testTodo = createTestTodo({ title: '削除対象のTODO' });
-			addTodo(testTodo);
-			const beforeLength = getTodos().length;
+			store.addTodo(testTodo);
+			const beforeLength = store.getTodos().length;
 
-			deleteTodo(testTodo.id);
+			store.deleteTodo(testTodo.id);
 
-			expect(getTodos()).toHaveLength(beforeLength - 1);
-			expect(getTodos().find((t) => t.id === testTodo.id)).toBeUndefined();
+			expect(store.getTodos()).toHaveLength(beforeLength - 1);
+			expect(store.getTodos().find((t) => t.id === testTodo.id)).toBeUndefined();
 		});
 
 		test('存在しないIDを指定しても他のTODOに影響しない', () => {
 			const testTodo = createTestTodo();
-			addTodo(testTodo);
-			const initialLength = getTodos().length;
+			store.addTodo(testTodo);
+			const initialLength = store.getTodos().length;
 
-			deleteTodo(99999);
+			store.deleteTodo(99999);
 
-			expect(getTodos()).toHaveLength(initialLength);
-			expect(getTodos().find((t) => t.id === testTodo.id)).toBeDefined();
+			expect(store.getTodos()).toHaveLength(initialLength);
+			expect(store.getTodos().find((t) => t.id === testTodo.id)).toBeDefined();
 		});
 	});
 
@@ -191,13 +205,13 @@ describe('todos', () => {
 				completed: true
 			});
 
-			addTodo(activeTodo);
-			addTodo(completedTodo1);
-			addTodo(completedTodo2);
+			store.addTodo(activeTodo);
+			store.addTodo(completedTodo1);
+			store.addTodo(completedTodo2);
 
-			clearCompleted();
+			store.clearCompleted();
 
-			const todos = getTodos();
+			const todos = store.getTodos();
 			expect(todos).not.toContainEqual(completedTodo1);
 			expect(todos).not.toContainEqual(completedTodo2);
 			expect(todos).toContainEqual(activeTodo);
@@ -209,24 +223,24 @@ describe('todos', () => {
 				title: '未完了TODO',
 				completed: false
 			});
-			addTodo(activeTodo);
-			const initialLength = getTodos().length;
+			store.addTodo(activeTodo);
+			const initialLength = store.getTodos().length;
 
-			clearCompleted();
+			store.clearCompleted();
 
-			const todos = getTodos();
+			const todos = store.getTodos();
 			expect(todos).toHaveLength(initialLength);
 			expect(todos).toContainEqual(activeTodo);
 		});
 
 		test('完了したTODOがない場合、リストは変わらない', () => {
 			const activeTodo = createTestTodo({ completed: false });
-			addTodo(activeTodo);
-			const initialLength = getTodos().length;
+			store.addTodo(activeTodo);
+			const initialLength = store.getTodos().length;
 
-			clearCompleted();
+			store.clearCompleted();
 
-			expect(getTodos()).toHaveLength(initialLength);
+			expect(store.getTodos()).toHaveLength(initialLength);
 		});
 	});
 });
