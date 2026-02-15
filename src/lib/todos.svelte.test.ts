@@ -2,6 +2,7 @@ import { describe, expect, test, beforeEach } from 'vitest';
 import type { Todo } from './types';
 import {
 	getTodos,
+	getRemainingCount,
 	addTodo,
 	editTodoTitle,
 	deleteTodo,
@@ -46,6 +47,40 @@ describe('todos', () => {
 
 			expect(todos).toHaveLength(1);
 			expect(todos[0]).toEqual(newTodo);
+		});
+
+		test('active フィルターで未完了のみ取得できる', () => {
+			const activeTodo = createTestTodo({ completed: false });
+			const completedTodo = createTestTodo({ completed: true });
+			addTodo(activeTodo);
+			addTodo(completedTodo);
+
+			const todos = getTodos('active');
+
+			expect(todos).toHaveLength(1);
+			expect(todos[0]).toEqual(activeTodo);
+		});
+
+		test('completed フィルターで完了済みのみ取得できる', () => {
+			const activeTodo = createTestTodo({ completed: false });
+			const completedTodo = createTestTodo({ completed: true });
+			addTodo(activeTodo);
+			addTodo(completedTodo);
+
+			const todos = getTodos('completed');
+
+			expect(todos).toHaveLength(1);
+			expect(todos[0]).toEqual(completedTodo);
+		});
+	});
+
+	describe('getRemainingCount', () => {
+		test('未完了の件数を返す', () => {
+			addTodo(createTestTodo({ completed: false }));
+			addTodo(createTestTodo({ completed: true }));
+			addTodo(createTestTodo({ completed: false }));
+
+			expect(getRemainingCount()).toBe(2);
 		});
 	});
 

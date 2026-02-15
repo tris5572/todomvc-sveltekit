@@ -9,7 +9,7 @@
 		clearCompleted: () => void;
 	};
 
-	let { remaining, filter = $bindable(), clearCompleted }: Props = $props();
+	let { remaining, filter, clearCompleted }: Props = $props();
 </script>
 
 <div class="container">
@@ -21,15 +21,9 @@
 		{/if}
 	</div>
 	<div class="filter">
-		<button class={filter === 'all' ? 'selected' : ''} onclick={() => (filter = 'all')}
-			>すべて</button
-		>
-		<button class={filter === 'active' ? 'selected' : ''} onclick={() => (filter = 'active')}
-			>実施中</button
-		>
-		<button class={filter === 'completed' ? 'selected' : ''} onclick={() => (filter = 'completed')}
-			>完了済み</button
-		>
+		<a class={filter === 'all' ? 'selected' : ''} href="/">すべて</a>
+		<a class={filter === 'active' ? 'selected' : ''} href="/active">実施中</a>
+		<a class={filter === 'completed' ? 'selected' : ''} href="/completed">完了済み</a>
 	</div>
 	<div class="clear">
 		<button onclick={clearCompleted}>完了済みをクリア</button>
@@ -59,7 +53,22 @@
 		align-items: center;
 		justify-content: center;
 
-		button {
+		a {
+			display: inline-block;
+			text-decoration: none;
+			background: linear-gradient(var(--white) 80%, var(--brand-x-light));
+			color: var(--brand-dark);
+			padding: 4px 6px;
+			border: 1.5px solid var(--brand-light);
+			border-radius: 8px;
+			cursor: pointer;
+		}
+
+		a:hover {
+			background: var(--brand-x-light);
+		}
+
+		a {
 			border-radius: 0;
 		}
 
@@ -83,8 +92,9 @@
 		flex-grow: 0;
 	}
 
-	.selected {
+	.filter a.selected {
 		color: var(--white);
 		background: var(--brand);
+		border-color: var(--brand);
 	}
 </style>

@@ -1,4 +1,4 @@
-import type { Todo } from './types';
+import type { Filter, Todo } from './types';
 
 let todos = $state<Todo[]>([
 	{ id: 1, title: 'Learn Svelte', completed: false },
@@ -6,8 +6,19 @@ let todos = $state<Todo[]>([
 ]);
 
 /** Todo のリストを取得する */
-export function getTodos() {
+export function getTodos(filter: Filter = 'all') {
+	if (filter === 'active') {
+		return todos.filter((todo) => !todo.completed);
+	}
+	if (filter === 'completed') {
+		return todos.filter((todo) => todo.completed);
+	}
 	return todos;
+}
+
+/** 未完了 Todo の件数を取得する */
+export function getRemainingCount() {
+	return todos.filter((todo) => !todo.completed).length;
 }
 
 /** Todo アイテムを追加する */
