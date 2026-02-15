@@ -1,12 +1,11 @@
 <script lang="ts">
 	import Item from '$lib/Item.svelte';
-	import { getTodos } from '$lib/todos.svelte';
 
-	let todos = getTodos();
+	export const ssr = false;
+
+	let { data } = $props();
 </script>
 
-<h1>Todos by SvelteKit</h1>
-
-{#each todos as todo (todo.id)}
+{#each data.todos as todo (todo.id)}
 	<Item {todo} onDelete={() => {}} editTodoTitle={() => {}}></Item>
 {/each}
