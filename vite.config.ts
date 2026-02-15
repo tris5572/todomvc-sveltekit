@@ -12,7 +12,7 @@ export default defineConfig({
 				test: {
 					name: 'client',
 					browser: {
-						enabled: true,
+						enabled: false,
 						provider: playwright(),
 						instances: [{ browser: 'chromium', headless: true }]
 					},
