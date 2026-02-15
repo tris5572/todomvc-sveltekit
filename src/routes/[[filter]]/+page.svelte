@@ -1,18 +1,15 @@
 <script lang="ts">
 	import Item from '$lib/Item.svelte';
-	import { deleteTodo, editTodoTitle, getTodos } from '$lib/todos.svelte';
-	import type { PageData } from './$types';
+	import { deleteTodo, editTodoTitle, getTodos, toggleTodoCompleted } from '$lib/todos.svelte';
 
-	export const ssr = false;
-
-	let { data }: { data: PageData } = $props();
+	let { data } = $props();
 	let filter = $derived(data.filter);
 	let todos = $derived(getTodos(filter));
 </script>
 
 <div class="items">
 	{#each todos as todo (todo.id)}
-		<Item {todo} onDelete={deleteTodo} {editTodoTitle}></Item>
+		<Item {todo} onDelete={deleteTodo} {editTodoTitle} onToggleCompleted={toggleTodoCompleted} />
 	{/each}
 </div>
 

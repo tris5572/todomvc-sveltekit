@@ -6,9 +6,10 @@
 		todo: Todo;
 		onDelete: (id: number) => void;
 		editTodoTitle: (id: number, title: string) => void;
+		onToggleCompleted: (id: number, completed: boolean) => void;
 	};
 
-	let { todo = $bindable(), onDelete, editTodoTitle }: Props = $props();
+	let { todo, onDelete, editTodoTitle, onToggleCompleted }: Props = $props();
 	let isEditing = $state(false);
 
 	function handleInputBlur() {
@@ -26,6 +27,11 @@
 			isEditing = false;
 		}
 	};
+
+	function handleCompletedChange(e: Event) {
+		const target = e.currentTarget as HTMLInputElement;
+		onToggleCompleted(todo.id, target.checked);
+	}
 </script>
 
 <div>
@@ -45,7 +51,13 @@
 	{:else}
 		<div class="container">
 			<div class="check">
-				<label><input type="checkbox" bind:checked={todo.completed} /></label>
+				<label
+					><input
+						type="checkbox"
+						checked={todo.completed}
+						onchange={handleCompletedChange}
+					/></label
+				>
 			</div>
 			<!-- svelte-ignore a11y_no_static_element_interactions -->
 			<div class="title" ondblclick={() => (isEditing = true)}>
