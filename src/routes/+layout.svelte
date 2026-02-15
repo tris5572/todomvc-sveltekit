@@ -3,11 +3,12 @@
 	import favicon from '$lib/assets/favicon.svg';
 	import Footer from '$lib/Footer.svelte';
 	import { clearCompleted, getRemainingCount } from '$lib/todos.svelte';
-	import type { Filter } from '$lib/types';
 	import { page } from '$app/state';
+	import { isFilter } from '$lib/utils';
 
 	let { children } = $props();
-	let filter = $derived((page.data.filter as Filter) ?? 'all');
+
+	let filter = $derived(isFilter(page.data.filter) ? page.data.filter : 'all');
 	let remaining = $derived(getRemainingCount());
 </script>
 
