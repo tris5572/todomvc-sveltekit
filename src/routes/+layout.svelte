@@ -13,6 +13,8 @@
 <main>
 	<h1>Todos by SvelteKit</h1>
 	{@render children()}
+	<Footer remaining={0} filter="all" clearCompleted={() => {}}></Footer>
+</main>
 
 <style>
 	main {
