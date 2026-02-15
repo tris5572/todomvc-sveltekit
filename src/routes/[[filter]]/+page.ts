@@ -1,4 +1,5 @@
 import type { Filter } from '$lib/types';
+import type { PageLoad } from './$types';
 import { isFilter } from '$lib/utils';
 
 const allowedFilters = new Set<Filter>(['all', 'active', 'completed']);
@@ -10,10 +11,10 @@ function normalizeFilter(value: string | undefined): Filter {
 	return 'all';
 }
 
-export function load({ params }: { params: { filter?: string } }) {
+export const load: PageLoad = ({ params }) => {
 	const filter = normalizeFilter(params.filter);
 
 	return {
 		filter
 	};
-}
+};
