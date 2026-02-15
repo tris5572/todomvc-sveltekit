@@ -1,11 +1,8 @@
 <script lang="ts">
 	import Item from '$lib/Item.svelte';
-	import type { Todo } from '$lib/types';
+	import { getTodos } from '$lib/todos.svelte';
 
-	let todos: Todo[] = $state([
-		{ id: 1, title: 'Learn SvelteKit', completed: false },
-		{ id: 2, title: 'Build a TodoMVC app', completed: true }
-	]);
+	let todos = getTodos();
 </script>
 
 <h1>Todos by SvelteKit</h1>
