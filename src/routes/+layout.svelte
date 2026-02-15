@@ -5,11 +5,10 @@
 	import Footer from '$lib/Footer.svelte';
 	import { addTodo, clearCompleted, getRemainingCount } from '$lib/todos.svelte';
 	import { page } from '$app/state';
-	import { isFilter } from '$lib/utils';
 
 	let { children } = $props();
 
-	let filter = $derived(isFilter(page.data.filter) ? page.data.filter : 'all');
+	let filter = $derived(page.data.filter);
 	let remaining = $derived(getRemainingCount());
 </script>
 
