@@ -1,8 +1,9 @@
 <script lang="ts">
 	import './style.css';
+	import Add from '$lib/Add.svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import Footer from '$lib/Footer.svelte';
-	import { clearCompleted, getRemainingCount } from '$lib/todos.svelte';
+	import { addTodo, clearCompleted, getRemainingCount } from '$lib/todos.svelte';
 	import { page } from '$app/state';
 	import { isFilter } from '$lib/utils';
 
@@ -18,6 +19,7 @@
 
 <main>
 	<h1>Todos by SvelteKit</h1>
+	<Add onAdd={addTodo}></Add>
 	{@render children()}
 	<Footer {remaining} {filter} {clearCompleted}></Footer>
 </main>
