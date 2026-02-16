@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { Filter } from './types';
 
 	type Props = {
@@ -21,9 +22,20 @@
 		{/if}
 	</div>
 	<div class="filter">
-		<a class={filter === 'all' ? 'selected' : ''} href="/">すべて</a>
-		<a class={filter === 'active' ? 'selected' : ''} href="/active">実施中</a>
-		<a class={filter === 'completed' ? 'selected' : ''} href="/completed">完了済み</a>
+		<a
+			class={`button-like-control ${filter === 'all' ? 'selected' : ''}`.trim()}
+			href={resolve('/')}
+		>
+			すべて
+		</a>
+		<a
+			class={`button-like-control ${filter === 'active' ? 'selected' : ''}`.trim()}
+			href={resolve('/active')}>実施中</a
+		>
+		<a
+			class={`button-like-control ${filter === 'completed' ? 'selected' : ''}`.trim()}
+			href={resolve('/completed')}>完了済み</a
+		>
 	</div>
 	<div class="clear">
 		<button onclick={clearCompleted}>完了済みをクリア</button>
@@ -56,19 +68,6 @@
 		a {
 			display: inline-block;
 			text-decoration: none;
-			background: linear-gradient(var(--white) 80%, var(--brand-x-light));
-			color: var(--brand-dark);
-			padding: 4px 6px;
-			border: 1.5px solid var(--brand-light);
-			border-radius: 8px;
-			cursor: pointer;
-		}
-
-		a:hover {
-			background: var(--brand-x-light);
-		}
-
-		a {
 			border-radius: 0;
 		}
 

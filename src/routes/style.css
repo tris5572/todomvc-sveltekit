@@ -26,13 +26,15 @@ input {
 	color: var(--brand-black);
 }
 
-button {
+button,
+.button-like-control {
 	background: linear-gradient(var(--white) 80%, var(--brand-x-light));
 	color: var(--brand-dark);
 	padding: 4px 6px;
 	border: 1.5px solid var(--brand-light);
 	border-radius: 8px;
 	cursor: pointer;
+	font-size: 1rem;
 
 	&:hover {
 		background: var(--brand-x-light);

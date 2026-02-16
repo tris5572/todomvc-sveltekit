@@ -59,10 +59,9 @@
 					/></label
 				>
 			</div>
-			<!-- svelte-ignore a11y_no_static_element_interactions -->
-			<div class="title" ondblclick={() => (isEditing = true)}>
+			<button type="button" class="title" ondblclick={() => (isEditing = true)}>
 				{todo.title}
-			</div>
+			</button>
 			<div class="delete">
 				<button onclick={() => onDelete(todo.id)}>✗</button>
 			</div>
@@ -88,7 +87,12 @@
 			flex-grow: 1;
 			white-space: nowrap;
 			overflow: hidden;
+			font-size: 1.2rem;
 			text-overflow: ellipsis;
+			text-align: left;
+			background: none;
+			border: none;
+			padding: 0;
 		}
 
 		.delete {
