@@ -18,9 +18,9 @@
 
 <main>
 	<h1>Todos by SvelteKit</h1>
-	<Add onAdd={addTodo}></Add>
+	<Add onAdd={addTodo} />
 	{@render children()}
-	<Footer {remaining} {filter} {clearCompleted}></Footer>
+	<Footer {remaining} {filter} {clearCompleted} />
 </main>
 
 <style>
