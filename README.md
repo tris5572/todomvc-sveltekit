@@ -2,6 +2,8 @@
 
 TodoMVC を SvelteKit で書いてみたものです。
 
+デモ: https://tris5572.github.io/todomvc-sveltekit/
+
 ## 使用技術
 
 - TypeScript
