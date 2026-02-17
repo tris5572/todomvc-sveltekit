@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { KeyboardEventHandler } from 'svelte/elements';
+	import type { EventHandler, KeyboardEventHandler } from 'svelte/elements';
 	import type { Todo } from './types';
 
 	type Props = {
@@ -28,10 +28,11 @@
 		}
 	};
 
-	function handleCompletedChange(e: Event) {
-		const target = e.currentTarget as HTMLInputElement;
-		onToggleCompleted(todo.id, target.checked);
-	}
+	const handleCompletedChange: EventHandler<Event> = (e) => {
+		if (e.currentTarget instanceof HTMLInputElement) {
+			onToggleCompleted(todo.id, e.currentTarget.checked);
+		}
+	};
 </script>
 
 <div>
