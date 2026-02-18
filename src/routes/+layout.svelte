@@ -10,9 +10,16 @@
 
 	let filter = $derived(page.data.filter);
 	let remaining = $derived(getRemainingCount());
+	let filterLabel = $derived(
+		filter === 'active' ? 'Active' : filter === 'completed' ? 'Completed' : 'All'
+	);
+	let title = $derived(
+		filterLabel === 'All' ? 'Todos by SvelteKit' : `Todos by SvelteKit - ${filterLabel}`
+	);
 </script>
 
 <svelte:head>
+	<title>{title}</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
